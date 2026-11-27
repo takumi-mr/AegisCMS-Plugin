@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # コミットした plugin.wasm は本体のホストで動かして確かめる
+      - name: Test
+        run: cargo test --workspace
+
+      # Wasm にビルドできること（バイト列は環境のパスやツールチェーンで変わるので、コミット済みのものとは比べない）
+      - name: Build plugin.wasm
+        run: cargo build --release --target wasm32-unknown-unknown --workspace --exclude plugin-tests

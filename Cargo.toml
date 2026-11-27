@@ -1,0 +1,55 @@
+# AegisCMS の公式プラグイン（本体から移したもの）。SDK とテスト用のホスト（aegis-runtime）は
+# 本体のタグを git で参照する。本体の新しい版に合わせるときは、下の tag をまとめて上げる
+[workspace]
+resolver = "2"
+members = [
+    "plugins/official-ads",
+    "plugins/official-back-to-top",
+    "plugins/official-charts",
+    "plugins/official-clarity",
+    "plugins/official-code-lines",
+    "plugins/official-embeds",
+    "plugins/official-external-links",
+    "plugins/official-lightbox",
+    "plugins/official-link-embed",
+    "plugins/official-reading-time",
+    "plugins/official-share-buttons",
+    "crates/plugin-tests",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+aegis-plugin-sdk = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.12.0" }
+aegis-core = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.12.0" }
+aegis-ast = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.12.0" }
+aegis-runtime = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.12.0" }
+async-trait = "0.1"
+serde_json = "1.0"
+tokio = { version = "1.54.1", features = ["full"] }
+
+[workspace.lints.rust]
+# メモリ安全でないコードは書かない。`forbid` は `#[allow]` でも上書きできないので、`unsafe` が混ざると
+# ビルドが落ちる。例外は `aegis-plugin-sdk` だけ（Wasm の ABI。自前の lints の表を持つ。docs/development.md）
+unsafe_code = "forbid"
+unused_imports = "warn"
+unused_variables = "warn"
+dead_code = "warn"
+linker_messages = "allow"
+
+[workspace.lints.clippy]
+all = "warn"
+needless_borrow = "warn"
+redundant_clone = "warn"
+clone_on_copy = "warn"
+
+# 本体と同じ設定で、ビルドした plugin.wasm の中身を揃える
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+
+[profile.dev]
+debug = "line-tables-only"

@@ -1,0 +1,47 @@
+# AegisCMS Plugin
+
+AegisCMS の公式プラグインのうち、本体のテストに使わないものと、外部のサービスに依存するものを置くリポジトリです（本体から移したもの。移行の計画は AegisCMS の [docs/store.ja.md の 7](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)）。配布は [AegisCMS-Store](https://github.com/takumi-mr/AegisCMS-Store) が、このリポジトリのタグから ZIP を作って行います。
+
+| プラグイン                | 内容                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `official-ads`            | Google AdSense と独自の広告（ブロック・ヘッダーへの挿入・Cookie の同意と連携）                 |
+| `official-back-to-top`    | 記事の末尾か画面上に「ページの先頭へ」ボタン                                                   |
+| `official-charts`         | 棒・積み上げ・横棒・折れ線・ドーナツのグラフのブロック（サーバーで SVG にする）                |
+| `official-clarity`        | Microsoft Clarity（ヒートマップ・録画）。同意を待ち、非公開・会員限定のページには入れない      |
+| `official-code-lines`     | コードブロックの行番号とファイル名                                                             |
+| `official-embeds`         | YouTube・Vimeo・地図・CodePen・Google カレンダー／フォームなどの埋め込みのブロック             |
+| `official-external-links` | 外部リンクを新しいタブで開き、`rel="noopener nofollow"` とアイコンを付ける（ブラウザーで動く） |
+| `official-lightbox`       | 記事の画像をクリックで全画面表示（前後の移動・キーボード操作・キャプション）                   |
+| `official-link-embed`     | URL だけの段落を OGP / oEmbed のリンクカードにする（保存のときに一度だけ取得）                 |
+| `official-reading-time`   | 読了時間・文字数                                                                               |
+| `official-share-buttons`  | SNS の共有ボタン（X・LINE・URL のコピー・Facebook・はてな・Bluesky・Threads など）             |
+
+## 構成
+
+- `plugins/<名前>/`: 1 プラグイン = 1 ディレクトリ（`plugin.manifest.json`・ビルド済みの `plugin.wasm`・ソース）。ストアの ZIP にはソース（`Cargo.toml`・`src/`）を入れない。
+- `crates/plugin-tests/`: ビルド済みの `plugin.wasm` を本体のホスト（`aegis-runtime`）で動かすテスト。
+- SDK（`aegis-plugin-sdk`）とテスト用のホストは、本体のタグを git で参照する（ルートの `Cargo.toml` の `[workspace.dependencies]`）。
+
+## 開発
+
+```bash
+rustup target add wasm32-unknown-unknown
+
+cargo test --workspace                 # plugin.wasm を本体のホストで動かす
+node scripts/build-wasm.mjs            # plugins/*/plugin.wasm をビルドし直す
+node scripts/build-wasm.mjs --check    # ビルドしたものとコミット済みの plugin.wasm を比べる
+```
+
+ソースを直したら `plugin.wasm` もビルドし直してコミットします。Wasm のバイト列はビルドした環境で変わるため、CI は「ビルドできること」と「コミットした `plugin.wasm` がテストを通ること」だけを確かめ、ソースとの一致は確かめません。プラグインの書き方は本体の [docs/plugin_sdk_guide.ja.md](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_sdk_guide.ja.md)。
+
+## リリース
+
+1. プラグインのバージョン（`plugin.manifest.json` と `Cargo.toml` の `version`）を上げ、`CHANGELOG.md` に書く。
+2. main に入れたら、このリポジトリにタグ（例: `v2026.11.28`）を打つ。
+3. AegisCMS-Store の `store.json` の `sources.plugins.ref` をそのタグにする。ストアが、まだ出していないバージョンだけを ZIP にして配る。
+
+本体の新しい版に合わせるときは、ルートの `Cargo.toml` の `tag` をまとめて上げ、テストを通してから出します。
+
+## ライセンス
+
+MIT OR Apache-2.0（本体と同じ）。
