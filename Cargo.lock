@@ -22,7 +22,7 @@ name = "aegis-ast"
 version = "0.12.0"
 source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
 dependencies = [
- "aegis-core",
+ "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
  "lol_html",
  "serde",
  "serde_json",
@@ -33,6 +33,26 @@ dependencies = [
 name = "aegis-core"
 version = "0.12.0"
 source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "hex",
+ "jiff",
+ "ring",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "aegis-core"
+version = "0.12.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e#c8ab2b5d4cbafac70943eca037c1bf1cafb5107e"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -231,7 +251,7 @@ version = "0.12.0"
 source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
 dependencies = [
  "aegis-ast",
- "aegis-core",
+ "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
  "async-trait",
  "jiff",
  "serde",
@@ -244,6 +264,19 @@ dependencies = [
  "url",
  "wasmtime",
  "wat",
+]
+
+[[package]]
+name = "aegis-theme"
+version = "0.12.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e#c8ab2b5d4cbafac70943eca037c1bf1cafb5107e"
+dependencies = [
+ "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e)",
+ "minijinja",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tracing",
 ]
 
 [[package]]
@@ -1256,6 +1289,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
+name = "minijinja"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1426,8 +1468,9 @@ name = "plugin-tests"
 version = "0.0.0"
 dependencies = [
  "aegis-ast",
- "aegis-core",
+ "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
  "aegis-runtime",
+ "aegis-theme",
  "async-trait",
  "serde_json",
  "tokio",

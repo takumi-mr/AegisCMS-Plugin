@@ -1,6 +1,6 @@
 # AegisCMS Plugin
 
-AegisCMS の公式プラグインを置くリポジトリです（すべて本体から移したもの。本体には同梱しません。移行の計画は AegisCMS の [docs/store.ja.md の 7](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)）。配布は [AegisCMS-Store](https://github.com/takumi-mr/AegisCMS-Store) が、このリポジトリのタグから ZIP を作って行います。
+AegisCMS の公式プラグインと公式テーマを置くリポジトリです（本体から移したもの。本体には同梱しません。本体に残るテーマは `default` と、WordPress のテーマの取り込みの土台にする `wordpress-classic` だけです。移行の計画は AegisCMS の [docs/store.ja.md の 7](https://github.com/takumi-mr/AegisCMS/blob/main/docs/store.ja.md)）。配布は [AegisCMS-Store](https://github.com/takumi-mr/AegisCMS-Store) が、このリポジトリのタグから ZIP を作って行います。
 
 | プラグイン                 | 内容                                                                                           |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -24,11 +24,21 @@ AegisCMS の公式プラグインを置くリポジトリです（すべて本�
 | `official-share-buttons`   | SNS の共有ボタン（X・LINE・URL のコピー・Facebook・はてな・Bluesky・Threads など）             |
 | `official-shop-rules`      | 送料・クーポン・税                                                                             |
 
+| テーマ              | 内容                                                                             |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `app-shell`         | アプリのような画面（上のツールバー・横のメニュー・浮かぶボタン）。スクリプトなし |
+| `cyber-neon`        | ネオンのサイバーパンク風                                                         |
+| `emerald-luxury`    | エメラルドと金の高級感のある見た目                                               |
+| `minimal-editorial` | 余白の多い読み物向け                                                             |
+| `roastery`          | 小さな店のショップ向け（コーヒーの焙煎所の例）                                   |
+| `trailhead`         | 掲示板のあるコミュニティ向け（山歩きの例）                                       |
+
 ## 構成
 
 - `plugins/<名前>/`: 1 プラグイン = 1 ディレクトリ（`plugin.manifest.json`・ビルド済みの `plugin.wasm`・ソース）。ストアの ZIP にはソース（`Cargo.toml`・`src/`）を入れない。
-- `crates/plugin-tests/`: ビルド済みの `plugin.wasm` を本体のホスト（`aegis-runtime`）で動かすテスト。
-- SDK（`aegis-plugin-sdk`）とテスト用のホストは、本体のタグを git で参照する（ルートの `Cargo.toml` の `[workspace.dependencies]`）。
+- `themes/<ID>/`: 1 テーマ = 1 ディレクトリ（`theme.json`・`templates/`・`assets/`・`locales/`）。文言は `locales/<言語>.json` に持つ（本体 v0.13.0 から）。
+- `crates/plugin-tests/`: ビルド済みの `plugin.wasm` を本体のホスト（`aegis-runtime`）で動かすテストと、テーマを本体のテーマエンジン（`aegis-theme`）で検査・描画するテスト。
+- SDK（`aegis-plugin-sdk`）とテスト用のホストは、本体のタグを git で参照する（ルートの `Cargo.toml` の `[workspace.dependencies]`）。テーマのテストに使う `aegis-theme` だけは、v0.13.0 のタグが出るまで main のコミットを参照する。
 
 ## 開発
 
@@ -44,7 +54,7 @@ node scripts/build-wasm.mjs --check    # ビルドしたものとコミット済
 
 ## リリース
 
-1. プラグインのバージョン（`plugin.manifest.json` と `Cargo.toml` の `version`）を上げ、`CHANGELOG.md` に書く。
+1. プラグインのバージョン（`plugin.manifest.json` と `Cargo.toml` の `version`）を上げ、`CHANGELOG.md` に書く。テーマは `theme.json` の `version` を上げる。
 2. main に入れたら、このリポジトリにタグ（例: `v2026.11.28`）を打つ。
 3. AegisCMS-Store の `store.json` の `sources.plugins.ref` をそのタグにする。ストアが、まだ出していないバージョンだけを ZIP にして配る。
 
