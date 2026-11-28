@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that makes the handling of **external links** in the body consistent (the [`on-render-page` hook](../../docs/plugin_hooks.md)).
+An official plugin that makes the handling of **external links** in the body consistent (the [`on-render-page` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md)).
 
 | What it adds      | Details                                                                                                                     |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -54,6 +54,6 @@ The icon is `a.oel-external::after`, and the screen-reader text is `.oel-sr`. Wh
 ## Build
 
 ```bash
-task plugin:build:content   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
+node scripts/build-wasm.mjs official-external-links   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
 cargo test -p aegis-plugin-external-links
 ```

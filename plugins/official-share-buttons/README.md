@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that adds **SNS share buttons** (X, LINE, copy URL, Facebook, Hatena Bookmark, Bluesky, Threads, Pocket, LinkedIn, and custom share targets) to articles and static pages (the [`on-render-page` hook](../../docs/plugin_hooks.md)).
+An official plugin that adds **SNS share buttons** (X, LINE, copy URL, Facebook, Hatena Bookmark, Bluesky, Threads, Pocket, LinkedIn, and custom share targets) to articles and static pages (the [`on-render-page` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md)).
 
 - **Built-in platforms**: X (Twitter), LINE, copy URL, Facebook, Hatena Bookmark, Bluesky, Threads, Pocket, LinkedIn
 - **Custom share targets**: by specifying URL templates in the `custom_services` setting, you can add any web service or SNS as a button

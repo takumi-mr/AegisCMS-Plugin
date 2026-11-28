@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-記事・固定ページに**「トップへ戻る」ボタン**を足す公式プラグインです（[`on-render-page` フック](../../docs/plugin_hooks.ja.md)）。
+記事・固定ページに**「トップへ戻る」ボタン**を足す公式プラグインです（[`on-render-page` フック](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md)）。
 
 | `style`          | 動き                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------- |
@@ -59,6 +59,6 @@ locale = "ja"
 ## ビルド
 
 ```bash
-task plugin:build:reading   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-back-to-top   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-back-to-top
 ```

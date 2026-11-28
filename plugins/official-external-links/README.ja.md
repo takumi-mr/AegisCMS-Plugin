@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-本文の**外部リンク**の扱いをそろえる公式プラグインです（[`on-render-page` フック](../../docs/plugin_hooks.ja.md)）。
+本文の**外部リンク**の扱いをそろえる公式プラグインです（[`on-render-page` フック](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md)）。
 
 | 付けるもの       | 内容                                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -54,6 +54,6 @@ locale = "ja"
 ## ビルド
 
 ```bash
-task plugin:build:content   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-external-links   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-external-links
 ```

@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that lets readers **click to enlarge** images in the body (the [`on-render-page` hook](../../docs/plugin_hooks.md)).
+An official plugin that lets readers **click to enlarge** images in the body (the [`on-render-page` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md)).
 
 - Clicking an image (or focusing it and pressing Enter / Space) opens it in a full-screen view (`<dialog>`). It closes with **Esc**, a click on the background, or the close button, and focus returns to the original image.
 - If the body has multiple images, you can go **to the previous / next image** (buttons, ← → keys; it wraps around at the ends). The `alt` can be shown as a caption.
@@ -42,6 +42,6 @@ The enlarged view is `<dialog class="olb">` (the image is `.olb-full`, the capti
 ## Build
 
 ```bash
-task plugin:build:content   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
+node scripts/build-wasm.mjs official-lightbox   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
 cargo test -p aegis-plugin-lightbox
 ```

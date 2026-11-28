@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that adds a **"Back to top" button** to articles and static pages (the [`on-render-page` hook](../../docs/plugin_hooks.md)).
+An official plugin that adds a **"Back to top" button** to articles and static pages (the [`on-render-page` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md)).
 
 | `style`            | Behavior                                                                                                               |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
@@ -59,6 +59,6 @@ The button is `<a class="obt obt-inline|obt-fixed obt-{position} obt-{shape}">` 
 ## Build
 
 ```bash
-task plugin:build:reading   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
+node scripts/build-wasm.mjs official-back-to-top   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
 cargo test -p aegis-plugin-back-to-top
 ```

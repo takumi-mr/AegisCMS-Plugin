@@ -2,9 +2,9 @@
 
 [English](README.md) | **日本語**
 
-外部のサービスのページを、本文に `<iframe>` で埋め込むブロックを足す公式プラグインです。動画（YouTube・Vimeo）・地図（OpenStreetMap・Google マップ）・CodePen・Google カレンダー・Google フォームに対応します（[`render-blocks` フック](../../docs/plugin_hooks.ja.md#110-render-blocks)と[外部のページの埋め込み](../../docs/plugin_hooks.ja.md#32-外部のページの埋め込み-capabilitiesembed)の実例）。
+外部のサービスのページを、本文に `<iframe>` で埋め込むブロックを足す公式プラグインです。動画（YouTube・Vimeo）・地図（OpenStreetMap・Google マップ）・CodePen・Google カレンダー・Google フォームに対応します（[`render-blocks` フック](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md#110-render-blocks)と[外部のページの埋め込み](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md#32-外部のページの埋め込み-capabilitiesembed)の実例）。
 
-外部のサイトに依存するブロックは、このプラグインにまとめています。外部に依存しないブロック（ボタン・カード・ギャラリーなど）は [`official-blocks`](../official-blocks/) にあります。埋め込みを使わないサイトは、このプラグインを有効にしなければ、CSP にどのホストも足されません。
+外部のサイトに依存するブロックは、このプラグインにまとめています。外部に依存しないブロック（ボタン・カード・ギャラリーなど）は [`official-blocks`](https://github.com/takumi-mr/AegisCMS/tree/main/plugins/official-blocks) にあります。埋め込みを使わないサイトは、このプラグインを有効にしなければ、CSP にどのホストも足されません。
 
 | ブロック                          | 入力欄                                                                                                          | 表示                                     |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -33,7 +33,7 @@
 | Google フォーム   | `docs.google.com`          |
 
 - CSP はホスト単位で効きます。たとえば `www.google.com` を足すと、google.com のほかのページもフレームに入れられるようになります（本文に入るのは、このプラグインが組み立てた `/maps/embed` だけです）。
-- **プライバシー**: 埋め込みを表示すると、閲覧者の IP アドレスなどがそのサービスに送られ、サービスによっては Cookie が使われます。プライバシーポリシーに、使う外部のサービスを書いてください。`[embed].consent` に同意の区分を書くと、その区分の同意まで埋め込みを読み込みません（[Cookie の同意 2.3](../../docs/consent.ja.md#23-プラグインのブロックの埋め込み)。このプラグインの設定は要りません）。
+- **プライバシー**: 埋め込みを表示すると、閲覧者の IP アドレスなどがそのサービスに送られ、サービスによっては Cookie が使われます。プライバシーポリシーに、使う外部のサービスを書いてください。`[embed].consent` に同意の区分を書くと、その区分の同意まで埋め込みを読み込みません（[Cookie の同意 2.3](https://github.com/takumi-mr/AegisCMS/blob/main/docs/consent.ja.md#23-プラグインのブロックの埋め込み)。このプラグインの設定は要りません）。
 - サーバーから外部への通信や KVS は使いません（埋め込みは閲覧者のブラウザーが読み込みます）。
 
 ## 動画（YouTube・Vimeo）
@@ -74,7 +74,7 @@
 
 ## 埋め込み（許可したサイト）
 
-- サイトの管理者が許可したホストのページを埋め込む汎用のブロックです。ホストは Admin Studio の **Settings › Headers**（「埋め込みを許可するホスト」）か、設定ファイルの `[embed].frame_domains` で許可します（[設定 2.23a](../../docs/configuration.ja.md#223a-embed--プラグインのブロックの埋め込みiframe)）。マニフェストの `capabilities.embed.site_domains` で、このホストを受け入れることを宣言しています。
+- サイトの管理者が許可したホストのページを埋め込む汎用のブロックです。ホストは Admin Studio の **Settings › Headers**（「埋め込みを許可するホスト」）か、設定ファイルの `[embed].frame_domains` で許可します（[設定 2.23a](https://github.com/takumi-mr/AegisCMS/blob/main/docs/configuration.ja.md#223a-embed--プラグインのブロックの埋め込みiframe)）。マニフェストの `capabilities.embed.site_domains` で、このホストを受け入れることを宣言しています。
 - このプラグインは許可したホストの一覧を知りません。`https://` の URL かどうかとホスト名の形だけを確かめ、許可していないホストの iframe は、サーバーのサニタイズで取り除かれます（エディタのプレビューにも出ません）。
 - `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"` を付けます。埋め込んだページは動きますが、このサイトのページ（親）を別の URL に移すことはできません。
 - 許可したホストは、このプラグインを有効にしている間、CSP の `frame-src` に足されます。
@@ -93,6 +93,6 @@ enabled = ["official-embeds"]
 ## ビルド
 
 ```bash
-task plugin:build:embeds   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-embeds   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-embeds
 ```

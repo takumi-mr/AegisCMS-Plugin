@@ -59,6 +59,6 @@ enabled = ["official-charts"]
 ## ビルドとテスト
 
 ```bash
-task plugin:build:charts   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-charts   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-charts
 ```

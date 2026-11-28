@@ -2,9 +2,9 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that adds blocks that embed pages of external services in the body with an `<iframe>`: videos (YouTube, Vimeo), maps (OpenStreetMap, Google Maps), CodePen, Google Calendar, and Google Forms (an example of the [`render-blocks` hook](../../docs/plugin_hooks.md#110-render-blocks) and of [embedding external pages](../../docs/plugin_hooks.md#32-embedding-external-pages-capabilitiesembed)).
+An official plugin that adds blocks that embed pages of external services in the body with an `<iframe>`: videos (YouTube, Vimeo), maps (OpenStreetMap, Google Maps), CodePen, Google Calendar, and Google Forms (an example of the [`render-blocks` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md#110-render-blocks) and of [embedding external pages](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md#32-embedding-external-pages-capabilitiesembed)).
 
-Blocks that depend on external sites are gathered in this plugin. Blocks that do not (buttons, cards, galleries, and so on) are in [`official-blocks`](../official-blocks/). A site that does not use embeds adds no hosts to its CSP as long as this plugin is not enabled.
+Blocks that depend on external sites are gathered in this plugin. Blocks that do not (buttons, cards, galleries, and so on) are in [`official-blocks`](https://github.com/takumi-mr/AegisCMS/tree/main/plugins/official-blocks). A site that does not use embeds adds no hosts to its CSP as long as this plugin is not enabled.
 
 | Block                             | Input fields                                                                                                                | Display                                      |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
@@ -33,7 +33,7 @@ Blocks that depend on external sites are gathered in this plugin. Blocks that do
 | Google Forms    | `docs.google.com`          |
 
 - The CSP works per host. For example, adding `www.google.com` also lets other google.com pages be framed (only the `/maps/embed` URL this plugin builds goes into the body).
-- **Privacy**: showing an embed sends the viewer's IP address and other details to that service, and some services use cookies. State the external services you use in your privacy policy. When you write a consent category in `[embed].consent`, embeds are not loaded until that category is consented to ([Cookie consent 2.3](../../docs/consent.md#23-embeds-in-plugin-blocks); this plugin needs no settings).
+- **Privacy**: showing an embed sends the viewer's IP address and other details to that service, and some services use cookies. State the external services you use in your privacy policy. When you write a consent category in `[embed].consent`, embeds are not loaded until that category is consented to ([Cookie consent 2.3](https://github.com/takumi-mr/AegisCMS/blob/main/docs/consent.md#23-embeds-in-plugin-blocks); this plugin needs no settings).
 - It does not use server-side outbound network requests or the KVS (the viewer's browser loads the embeds).
 
 ## Video (YouTube, Vimeo)
@@ -74,7 +74,7 @@ Blocks that depend on external sites are gathered in this plugin. Blocks that do
 
 ## Embed (Allowed Sites)
 
-- A generic block that embeds pages on hosts the site's administrator allows. Allow hosts in Admin Studio's **Settings › Headers** ("Hosts Allowed for Embeds") or in `[embed].frame_domains` in the config file ([Configuration 2.23a](../../docs/configuration.md#223a-embed--embeds-iframe-in-plugin-blocks)). The manifest's `capabilities.embed.site_domains` declares that this plugin accepts those hosts.
+- A generic block that embeds pages on hosts the site's administrator allows. Allow hosts in Admin Studio's **Settings › Headers** ("Hosts Allowed for Embeds") or in `[embed].frame_domains` in the config file ([Configuration 2.23a](https://github.com/takumi-mr/AegisCMS/blob/main/docs/configuration.md#223a-embed--embeds-iframe-in-plugin-blocks)). The manifest's `capabilities.embed.site_domains` declares that this plugin accepts those hosts.
 - This plugin does not know the list of allowed hosts. It only checks that the URL is `https://` and that the host name is well formed; iframes from hosts that are not allowed are removed by the server's sanitizing (they do not appear in the editor preview either).
 - It adds `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"`. The embedded page works, but it cannot move this site's page (the parent) to another URL.
 - The allowed hosts are added to the CSP `frame-src` while this plugin is enabled.
@@ -93,6 +93,6 @@ enabled = ["official-embeds"]
 ## Build
 
 ```bash
-task plugin:build:embeds   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
+node scripts/build-wasm.mjs official-embeds   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
 cargo test -p aegis-plugin-embeds
 ```

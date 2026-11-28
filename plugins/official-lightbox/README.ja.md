@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-本文の画像を、**クリックで拡大して見られる**ようにする公式プラグインです（[`on-render-page` フック](../../docs/plugin_hooks.ja.md)）。
+本文の画像を、**クリックで拡大して見られる**ようにする公式プラグインです（[`on-render-page` フック](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md)）。
 
 - 画像をクリック（またはフォーカスして Enter / Space）すると、画面いっぱいの表示（`<dialog>`）で開きます。**Esc**・背景のクリック・閉じるボタンで閉じ、閉じるとフォーカスが元の画像に戻ります。
 - 本文に画像が複数あれば、**前後の画像へ**（ボタン・← → キー。端でぐるっと回ります）。`alt` を説明文として出せます。
@@ -42,6 +42,6 @@ Admin Studio の **Settings › Plugins** の「設定」か、設定ファイ�
 ## ビルド
 
 ```bash
-task plugin:build:content   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-lightbox   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-lightbox
 ```

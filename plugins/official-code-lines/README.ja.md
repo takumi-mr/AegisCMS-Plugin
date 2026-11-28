@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-コードブロックに**行番号**と**ファイル名の見出し**を足す公式プラグインです（[`on-render-page` フック](../../docs/plugin_hooks.ja.md)）。
+コードブロックに**行番号**と**ファイル名の見出し**を足す公式プラグインです（[`on-render-page` フック](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.ja.md)）。
 
 ```text
  ┌ src/main.rs ─────────────┐   ← ファイル名（コードブロックの filename）
@@ -54,6 +54,6 @@ number_color = "#8b949e"
 ## ビルド
 
 ```bash
-task plugin:build:content   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
+node scripts/build-wasm.mjs official-code-lines   # plugin.wasm を作り直す（要 rustup target add wasm32-unknown-unknown）
 cargo test -p aegis-plugin-code-lines
 ```

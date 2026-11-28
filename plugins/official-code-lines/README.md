@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-An official plugin that adds **line numbers** and a **file name heading** to code blocks (the [`on-render-page` hook](../../docs/plugin_hooks.md)).
+An official plugin that adds **line numbers** and a **file name heading** to code blocks (the [`on-render-page` hook](https://github.com/takumi-mr/AegisCMS/blob/main/docs/plugin_hooks.md)).
 
 ```text
  ┌ src/main.rs ─────────────┐   ← file name (the code block's filename)
@@ -54,6 +54,6 @@ Blocks with numbers are `pre.ocl-numbered` (the number column is `.ocl-rows`), a
 ## Build
 
 ```bash
-task plugin:build:content   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
+node scripts/build-wasm.mjs official-code-lines   # rebuild plugin.wasm (requires rustup target add wasm32-unknown-unknown)
 cargo test -p aegis-plugin-code-lines
 ```
