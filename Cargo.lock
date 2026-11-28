@@ -12,6 +12,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "adler2"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+
+[[package]]
 name = "aegis-ast"
 version = "0.12.0"
 source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
@@ -60,6 +66,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aegis-plugin-blocks"
+version = "0.5.0"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "aegis-plugin-charts"
 version = "0.2.0"
 dependencies = [
@@ -72,6 +86,15 @@ name = "aegis-plugin-clarity"
 version = "0.2.1"
 dependencies = [
  "aegis-plugin-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "aegis-plugin-code-enhancer"
+version = "0.5.1"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -126,6 +149,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "aegis-plugin-mermaid"
+version = "0.3.0"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "aegis-plugin-order-notifier"
+version = "0.2.1"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "aegis-plugin-page-toc"
+version = "0.3.1"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "aegis-plugin-plantuml"
+version = "0.2.1"
+dependencies = [
+ "aegis-plugin-sdk",
+ "miniz_oxide",
+]
+
+[[package]]
+name = "aegis-plugin-post-navigation"
+version = "0.4.0"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "aegis-plugin-reading-time"
 version = "0.2.2"
 dependencies = [
@@ -148,6 +213,15 @@ name = "aegis-plugin-share-buttons"
 version = "0.3.1"
 dependencies = [
  "aegis-plugin-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "aegis-plugin-shop-rules"
+version = "0.2.1"
+dependencies = [
+ "aegis-plugin-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -1180,6 +1254,15 @@ name = "mime"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
+
+[[package]]
+name = "miniz_oxide"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
+dependencies = [
+ "adler2",
+]
 
 [[package]]
 name = "mio"

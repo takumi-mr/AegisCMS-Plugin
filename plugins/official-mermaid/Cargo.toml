@@ -1,0 +1,17 @@
+[package]
+name = "aegis-plugin-mermaid"
+version = "0.3.0"
+edition = "2021"
+authors = ["AegisCMS Core Team"]
+description = "Official Wasm plugin that draws Mermaid diagrams from ```mermaid code blocks"
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aegis-plugin-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
