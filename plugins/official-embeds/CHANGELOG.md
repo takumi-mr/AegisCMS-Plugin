@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-11-28)
+
+### Features
+
+- Add `official-embeds/x-post` and `official-embeds/threads-post` blocks. They frame the services' own post pages (`platform.twitter.com`, `www.threads.com`) with a `sandbox`, without X's or Threads' scripts or an API key, and accept a post URL or the services' embed code.
+- Pages with X or Threads posts load a bundled script (`assets/frame-height.js`) that fits the frames to the height the posts report, after checking the sender's origin and frame.
+
+### Permissions
+
+- The plugin now uses the `on-render-page` hook (reading `content_html`) and `capabilities.local_scripts`, and adds `platform.twitter.com` and `www.threads.com` to the CSP `frame-src`. The manifest's `abi_version` is now 2.
+
 ## [0.2.0](https://github.com/takumi-mr/AegisCMS/compare/plugin-official-embeds-v0.1.0...plugin-official-embeds-v0.2.0) (2026-11-27)
 
 ### ⚠ BREAKING CHANGES

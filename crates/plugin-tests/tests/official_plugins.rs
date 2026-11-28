@@ -55,7 +55,9 @@ async fn test_official_embeds_plugin_keeps_its_frames_after_sanitizing() {
             "codepen.io",
             "www.google.com",
             "calendar.google.com",
-            "docs.google.com"
+            "docs.google.com",
+            "platform.twitter.com",
+            "www.threads.com"
         ]
     );
 
@@ -107,6 +109,20 @@ async fn test_official_embeds_plugin_keeps_its_frames_after_sanitizing() {
             ),
             r#"<iframe src="https://docs.google.com/forms/d/e/1AbCdEfGhIjKlMnOp/viewform?embedded=true""#,
         ),
+        (
+            block(
+                "official-embeds/x-post",
+                serde_json::json!({ "url": "https://x.com/jack/status/20" }),
+            ),
+            r#"<iframe src="https://platform.twitter.com/embed/Tweet.html?id=20&amp;dnt=true""#,
+        ),
+        (
+            block(
+                "official-embeds/threads-post",
+                serde_json::json!({ "url": "https://www.threads.com/@alice/post/DTQ76wpkhbA" }),
+            ),
+            r#"<iframe src="https://www.threads.com/@alice/post/DTQ76wpkhbA/embed""#,
+        ),
     ];
     // 汎用の埋め込みは、管理者が許可したホストを渡したときだけサニタイズ後も残る
     assert!(plugin.manifest().accepts_site_frame_domains());
@@ -140,6 +156,35 @@ async fn test_official_embeds_plugin_keeps_its_frames_after_sanitizing() {
         );
         assert!(clean.contains(expected), "{name}: {clean}");
     }
+
+    // X・Threads の投稿があるページだけ、ホストが同梱のスクリプトを `<script>` にして足す
+    let page = |content_html: &str| PageRenderContext {
+        template: "article.html".to_string(),
+        content_type: "article".to_string(),
+        content_html: content_html.to_string(),
+        ..Default::default()
+    };
+    let plain = host_render(&plugin, page("<p>No posts.</p>")).await;
+    assert!(
+        !plain.extra_head.contains("frame-height.js"),
+        "{}",
+        plain.extra_head
+    );
+    let posts = plugin
+        .render_blocks(vec![block(
+            "official-embeds/x-post",
+            serde_json::json!({ "url": "https://x.com/jack/status/20" }),
+        )])
+        .await
+        .unwrap();
+    let with_post = host_render(&plugin, page(posts[0].as_deref().unwrap())).await;
+    assert!(
+        with_post
+            .extra_head
+            .contains(r#"src="/plugins/official-embeds/assets/frame-height.js""#),
+        "{}",
+        with_post.extra_head
+    );
 }
 
 /// 公式プラグイン `official-charts` のビルド済み `plugin.wasm` で、マニフェストの `blocks` が検証を通り、

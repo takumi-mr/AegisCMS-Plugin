@@ -9,6 +9,10 @@
 //! - `official-embeds/google-calendar`: `calendar`（埋め込みの HTML・URL か、カレンダー ID）・`mode`・
 //!   `timezone`・`height`・`title`
 //! - `official-embeds/google-form`: `url`（フォームの URL か、埋め込みの HTML）・`height`・`title`
+//! - `official-embeds/x-post`・`official-embeds/threads-post`: `url`（投稿の URL か、埋め込みのコード）・
+//!   `height`・`title`。X・Threads の公式の埋め込みのページを iframe で読む（`widgets.js` / `embed.js` は
+//!   読まない。API キーも要らない）。高さは、そのページから届く高さの知らせに、同梱の
+//!   `assets/frame-height.js`（`on-render-page` で、投稿のあるページだけに足す）が合わせる
 //! - `official-embeds/iframe`: `url`・`title`・`height`・`allow_fullscreen`。サイトの管理者が許可したホスト
 //!   （`[embed].frame_domains` と Admin Studio の **Settings › Headers**。マニフェストの
 //!   `capabilities.embed.site_domains`）のページを埋め込む。許可していないホストの iframe はホストが
@@ -41,6 +45,8 @@ const STYLES: &str = "<style>\
 :where(.oe-map-1x1) .oe-frame{aspect-ratio:1/1}\
 :where(.oe-map) figcaption{font-size:.85em;opacity:.75;margin-top:.4rem}\
 :where(.oe-form){background:#fff}\
+:where(.oe-post){max-width:550px;margin-left:auto;margin-right:auto}\
+:where(.oe-threads){max-width:540px}\
 </style>";
 
 fn escape(text: &str) -> String {
@@ -635,6 +641,109 @@ fn render_google_form(block: &BlockNode) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
+// X・Threads の投稿
+
+/// X・Threads の投稿の iframe に付ける `sandbox`。投稿の中のリンク（フォロー・返信など）は新しいタブで
+/// 開くが、親のページを移すことは許さない。フォームは使わない
+const POST_SANDBOX: &str =
+    "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
+
+/// 入力の中の `https://` / `http://` で始まる URL をすべて。投稿の埋め込みのコード（`<blockquote>` と
+/// `<script>`）が貼られても、その中のリンクから投稿を探せるようにする
+fn urls_in(input: &str) -> Vec<String> {
+    let input = input.replace("&amp;", "&");
+    let lower = input.to_ascii_lowercase();
+    let mut found = Vec::new();
+    let mut from = 0;
+    while let Some(i) = lower[from..].find("http").map(|i| i + from) {
+        let rest = &input[i..];
+        let end = rest
+            .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>'))
+            .unwrap_or(rest.len());
+        if rest[..end].starts_with("https://") || rest[..end].starts_with("http://") {
+            found.push(rest[..end].to_string());
+        }
+        from = i + end.max(4);
+    }
+    found
+}
+
+/// X（旧 Twitter）の投稿の ID。`x.com/<ユーザー>/status/<ID>`（`twitter.com`・`mobile.` も）か
+/// `x.com/i/web/status/<ID>`、またはそれを含む埋め込みのコード
+fn parse_x_post(input: &str) -> Option<String> {
+    urls_in(input).iter().find_map(|candidate| {
+        let url = Url::parse(candidate)?;
+        let host = url
+            .host
+            .strip_prefix("www.")
+            .or_else(|| url.host.strip_prefix("mobile."))
+            .unwrap_or(&url.host);
+        if host != "x.com" && host != "twitter.com" {
+            return None;
+        }
+        let id = match url.segments.as_slice() {
+            ["i", "web", "status", id, ..] => *id,
+            [_, "status" | "statuses", id, ..] => *id,
+            _ => return None,
+        };
+        ((1..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| id.to_string())
+    })
+}
+
+/// Threads の投稿のユーザー名と投稿のコード。`threads.com/@<ユーザー>/post/<コード>`（`threads.net` も）か、
+/// それを含む埋め込みのコード
+fn parse_threads_post(input: &str) -> Option<(String, String)> {
+    urls_in(input).iter().find_map(|candidate| {
+        let url = Url::parse(candidate)?;
+        let host = url.host.strip_prefix("www.").unwrap_or(&url.host);
+        if host != "threads.com" && host != "threads.net" {
+            return None;
+        }
+        let [user, "post", code, ..] = url.segments.as_slice() else {
+            return None;
+        };
+        let user = user.strip_prefix('@')?;
+        let user_ok = (1..=30).contains(&user.len())
+            && user
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_');
+        (user_ok && is_id(code, 5, 40)).then(|| (user.to_string(), code.to_string()))
+    })
+}
+
+fn render_x_post(block: &BlockNode) -> Option<String> {
+    let id = parse_x_post(attr(block, "url"))?;
+    // `dnt=true`: 埋め込みの閲覧を、X の広告などの個人に合わせた表示に使わない
+    let src = format!("https://platform.twitter.com/embed/Tweet.html?id={id}&dnt=true");
+    Some(format!(
+        r#"<div class="oe-frame oe-post oe-x"><iframe src="{}" title="{}" height="{}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="{POST_SANDBOX}"></iframe></div>"#,
+        escape(&src),
+        escape(title_or(block, "Post on X")),
+        height(block, 500, 150, 3000)
+    ))
+}
+
+fn render_threads_post(block: &BlockNode) -> Option<String> {
+    let (user, code) = parse_threads_post(attr(block, "url"))?;
+    let src = format!("https://www.threads.com/@{user}/post/{code}/embed");
+    Some(format!(
+        r#"<div class="oe-frame oe-post oe-threads"><iframe src="{}" title="{}" height="{}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="{POST_SANDBOX}"></iframe></div>"#,
+        escape(&src),
+        escape(title_or(block, "Threads post")),
+        height(block, 500, 150, 3000)
+    ))
+}
+
+/// X・Threads の投稿の高さを合わせる同梱のスクリプト（`assets/frame-height.js`）
+const FRAME_HEIGHT_SCRIPT: &str = "/plugins/official-embeds/assets/frame-height.js";
+
+/// 本文に X・Threads の投稿のブロックがあるか（ホストが包む前の、このプラグインの出力のクラスで見る）
+fn has_post(content_html: &str) -> bool {
+    content_html.contains("oe-post")
+}
+
+// ---------------------------------------------------------------------------
 // 汎用の埋め込み（管理者が許可したホスト）
 
 /// 汎用の埋め込みに付ける `sandbox`。スクリプト・フォーム・ポップアップは動くが、埋め込んだページが
@@ -711,6 +820,8 @@ impl Plugin for EmbedsPlugin {
                     "official-embeds/google-calendar" => render_google_calendar(block),
                     "official-embeds/google-form" => render_google_form(block),
                     "official-embeds/iframe" => render_iframe(block),
+                    "official-embeds/x-post" => render_x_post(block),
+                    "official-embeds/threads-post" => render_threads_post(block),
                     _ => None,
                 }?;
                 // スタイルは最初に表示するブロックにだけ付ける
@@ -722,6 +833,16 @@ impl Plugin for EmbedsPlugin {
                 }
             })
             .collect())
+    }
+
+    /// X・Threads の投稿があるページだけ、高さを合わせるスクリプトを足す。スクリプトは埋め込み先が送る
+    /// 高さの知らせを、送り元のオリジンと iframe を確かめてから使う。動かなくても `height` で表示される
+    fn on_render_page(&mut self, mut ctx: PageRenderContext) -> Result<PageRenderContext> {
+        if has_post(&ctx.content_html) {
+            ctx.scripts
+                .push(InjectedScript::external(FRAME_HEIGHT_SCRIPT).deferred());
+        }
+        Ok(ctx)
     }
 }
 
@@ -1149,6 +1270,14 @@ mod tests {
                     json!("https://docs.google.com/forms/d/e/1AbCdEfGhIjKlMnOp/viewform"),
                 )],
             ),
+            block("x-post", &[("url", json!("https://x.com/jack/status/20"))]),
+            block(
+                "threads-post",
+                &[(
+                    "url",
+                    json!("https://www.threads.com/@alice/post/DTQ76wpkhbA"),
+                )],
+            ),
         ]);
         let mut used = Vec::new();
         for h in &html {
@@ -1182,7 +1311,9 @@ mod tests {
                 "google-map",
                 "google-calendar",
                 "google-form",
-                "iframe"
+                "iframe",
+                "x-post",
+                "threads-post"
             ]
         );
         // 汎用の埋め込みは、管理者が許可したホストを受け入れる
@@ -1236,5 +1367,133 @@ mod tests {
         );
         assert!(!second.contains("allowfullscreen"));
         assert_eq!(html[2], None);
+    }
+
+    #[test]
+    fn reads_x_posts_from_links_and_embed_code() {
+        for (input, id) in [
+            ("https://x.com/jack/status/20", "20"),
+            ("https://twitter.com/jack/status/20?s=20&t=abc", "20"),
+            ("https://mobile.twitter.com/jack/status/20", "20"),
+            (
+                "https://www.x.com/jack/status/1234567890123456789/photo/1",
+                "1234567890123456789",
+            ),
+            ("https://x.com/i/web/status/20", "20"),
+            // X の「ポストを埋め込む」のコード（本文の短縮リンク t.co は飛ばし、投稿のリンクを読む）
+            (
+                r#"<blockquote class="twitter-tweet"><p lang="en">just setting up my twttr <a href="https://t.co/abc">t.co</a></p>&mdash; jack (@jack) <a href="https://twitter.com/jack/status/20?ref_src=twsrc%5Etfw">March 21, 2006</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>"#,
+                "20",
+            ),
+        ] {
+            assert_eq!(parse_x_post(input).as_deref(), Some(id), "{input}");
+        }
+        for bad in [
+            "",
+            "20",
+            "https://x.com/jack",
+            "https://x.com/jack/status/abc",
+            "https://x.com/jack/status/123456789012345678901",
+            "https://evil.example/jack/status/20",
+            "https://x.com.evil.example/jack/status/20",
+            "javascript:alert(1)//x.com/jack/status/20",
+        ] {
+            assert_eq!(parse_x_post(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn reads_threads_posts_from_links_and_embed_code() {
+        let ok = |user: &str, code: &str| Some((user.to_string(), code.to_string()));
+        assert_eq!(
+            parse_threads_post("https://www.threads.com/@trust_me_im_russian/post/DTQ76wpkhbA"),
+            ok("trust_me_im_russian", "DTQ76wpkhbA")
+        );
+        assert_eq!(
+            parse_threads_post("https://threads.net/@a.b_c/post/C-x_1?xmt=1"),
+            ok("a.b_c", "C-x_1")
+        );
+        // Threads の「埋め込みコードを取得」のコード
+        assert_eq!(
+            parse_threads_post(
+                r#"<blockquote class="text-post-media" data-text-post-permalink="https://www.threads.com/@alice/post/DTQ76wpkhbA" data-text-post-version="0"><a href="https://www.threads.com/@alice/post/DTQ76wpkhbA" target="_blank">Post by @alice</a></blockquote><script async src="https://www.threads.com/embed.js"></script>"#
+            ),
+            ok("alice", "DTQ76wpkhbA")
+        );
+        for bad in [
+            "",
+            "https://www.threads.com/@alice",
+            "https://www.threads.com/alice/post/DTQ76wpkhbA",
+            "https://www.threads.com/@al/ice/post/DTQ76wpkhbA",
+            "https://www.threads.com/@alice/post/a\"b",
+            "https://www.threads.com/@alice!/post/DTQ76wpkhbA",
+            "https://threads.example/@alice/post/DTQ76wpkhbA",
+        ] {
+            assert_eq!(parse_threads_post(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn renders_x_and_threads_posts_in_a_sandbox() {
+        let html = render(vec![
+            block(
+                "x-post",
+                &[
+                    ("url", json!("https://x.com/jack/status/20")),
+                    ("height", json!(50)),
+                ],
+            ),
+            block(
+                "threads-post",
+                &[
+                    (
+                        "url",
+                        json!("https://www.threads.net/@alice/post/DTQ76wpkhbA"),
+                    ),
+                    ("title", json!("Alice's post")),
+                ],
+            ),
+            block("x-post", &[("url", json!("https://example.com/"))]),
+        ]);
+        let x = html[0].as_deref().unwrap();
+        assert!(x.contains(r#"<div class="oe-frame oe-post oe-x"><iframe src="https://platform.twitter.com/embed/Tweet.html?id=20&amp;dnt=true" title="Post on X" height="150" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>"#), "{x}");
+        let threads = html[1].as_deref().unwrap();
+        assert!(threads.contains(r#"<div class="oe-frame oe-post oe-threads"><iframe src="https://www.threads.com/@alice/post/DTQ76wpkhbA/embed" title="Alice&#x27;s post" height="500""#), "{threads}");
+        assert!(!threads.contains("allow-forms"));
+        assert_eq!(html[2], None);
+    }
+
+    #[test]
+    fn adds_the_height_script_only_to_pages_with_posts() {
+        let page = |content_html: &str| PageRenderContext {
+            content_html: content_html.to_string(),
+            ..Default::default()
+        };
+        let without = EmbedsPlugin
+            .on_render_page(page(r#"<div class="oe-frame oe-video"></div>"#))
+            .unwrap();
+        assert!(without.scripts.is_empty());
+        let with = EmbedsPlugin
+            .on_render_page(page(r#"<div class="oe-frame oe-post oe-x"></div>"#))
+            .unwrap();
+        assert_eq!(
+            with.scripts,
+            [
+                InjectedScript::external("/plugins/official-embeds/assets/frame-height.js")
+                    .deferred()
+            ]
+        );
+        // マニフェストが、同梱のスクリプトと本文の読み取りを宣言していること
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../plugin.manifest.json")).unwrap();
+        assert_eq!(manifest["capabilities"]["local_scripts"], true);
+        assert_eq!(manifest["abi_version"], 2);
+        assert_eq!(
+            manifest["capabilities"]["render_page"]["input"],
+            json!(["content_html"])
+        );
+        assert!(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("assets/frame-height.js")
+            .is_file());
     }
 }
