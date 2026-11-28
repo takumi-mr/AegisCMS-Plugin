@@ -19,10 +19,10 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aegis-ast"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
- "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
+ "aegis-core",
  "lol_html",
  "serde",
  "serde_json",
@@ -31,28 +31,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-core"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "hex",
- "jiff",
- "ring",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "aegis-core"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e#c8ab2b5d4cbafac70943eca037c1bf1cafb5107e"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -160,8 +140,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-plugin-macros"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -220,8 +200,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-plugin-sdk"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
  "aegis-plugin-macros",
  "serde",
@@ -247,11 +227,11 @@ dependencies = [
 
 [[package]]
 name = "aegis-runtime"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0#a8a5ccfc19a63850a6e97d5f19f4add0552af94b"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
  "aegis-ast",
- "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
+ "aegis-core",
  "async-trait",
  "jiff",
  "serde",
@@ -268,10 +248,10 @@ dependencies = [
 
 [[package]]
 name = "aegis-theme"
-version = "0.12.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e#c8ab2b5d4cbafac70943eca037c1bf1cafb5107e"
+version = "0.13.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.13.0#a3c3baa061b371587fc871813f55342f48cad5f7"
 dependencies = [
- "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?rev=c8ab2b5d4cbafac70943eca037c1bf1cafb5107e)",
+ "aegis-core",
  "minijinja",
  "serde",
  "serde_json",
@@ -762,7 +742,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1468,7 +1448,7 @@ name = "plugin-tests"
 version = "0.0.0"
 dependencies = [
  "aegis-ast",
- "aegis-core 0.12.0 (git+https://github.com/takumi-mr/AegisCMS?tag=v0.12.0)",
+ "aegis-core",
  "aegis-runtime",
  "aegis-theme",
  "async-trait",
@@ -1665,7 +1645,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1895,7 +1875,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2542,7 +2522,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
