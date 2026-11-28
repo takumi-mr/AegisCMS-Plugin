@@ -1,9 +1,9 @@
 {
   "name": "official-embeds",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "entrypoint": "plugin.wasm",
-  "display_name": "Embeds (Video, Maps, CodePen, Google Calendar & Forms)",
-  "description": "Adds blocks that embed external services in the body: YouTube and Vimeo videos, OpenStreetMap and Google Maps maps, CodePen pens, Google Calendar and Google Forms. A generic embed block frames pages on hosts the site's administrator allows. Only the services' own players are framed, and their hosts are added to the CSP frame-src while the plugin is enabled.",
+  "display_name": "Embeds (Video, Maps, CodePen, Google, X & Threads)",
+  "description": "Adds blocks that embed external services in the body: YouTube and Vimeo videos, OpenStreetMap and Google Maps maps, CodePen pens, Google Calendar, Google Forms, and posts on X and Threads. A generic embed block frames pages on hosts the site's administrator allows. Only the services' own embed pages are framed (no third-party scripts on the site), and their hosts are added to the CSP frame-src while the plugin is enabled. Pages with X or Threads posts load a small bundled script that fits the frames to the posts' height.",
   "author": "AegisCMS Core Team",
   "license": "MIT OR Apache-2.0",
   "tags": [
@@ -12,14 +12,23 @@
     "video",
     "map",
     "codepen",
-    "google"
+    "google",
+    "x",
+    "twitter",
+    "threads"
   ],
   "min_aegis_version": "0.1.0",
-  "abi_version": 1,
+  "abi_version": 2,
   "capabilities": {
     "hooks": [
-      "render-blocks"
+      "render-blocks",
+      "on-render-page"
     ],
+    "render_page": {
+      "input": [
+        "content_html"
+      ]
+    },
     "embed": {
       "frame_domains": [
         "www.youtube-nocookie.com",
@@ -28,10 +37,13 @@
         "codepen.io",
         "www.google.com",
         "calendar.google.com",
-        "docs.google.com"
+        "docs.google.com",
+        "platform.twitter.com",
+        "www.threads.com"
       ],
       "site_domains": true
-    }
+    },
+    "local_scripts": true
   },
   "resource_limits": {
     "max_memory_mb": 16,
@@ -557,6 +569,106 @@
             "ja": "全画面表示を許可"
           },
           "default": false
+        }
+      ]
+    },
+    {
+      "name": "x-post",
+      "label": {
+        "en": "X post",
+        "ja": "X の投稿"
+      },
+      "description": {
+        "en": "A post on X",
+        "ja": "X の投稿"
+      },
+      "fields": [
+        {
+          "name": "url",
+          "type": "text",
+          "label": {
+            "en": "Post URL",
+            "ja": "投稿の URL"
+          },
+          "required": true,
+          "placeholder": "https://x.com/<user>/status/...",
+          "default": "",
+          "help": {
+            "en": "The post's link (x.com/<user>/status/<ID> or twitter.com/...) or its embed code from X.",
+            "ja": "投稿のリンク（x.com/<ユーザー>/status/<ID> か twitter.com/...）か、X の埋め込みのコード。"
+          }
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "label": {
+            "en": "Height (px)",
+            "ja": "高さ（px）"
+          },
+          "default": 500,
+          "help": {
+            "en": "150 to 3000. Used until the post reports its own height (and when scripts do not run). Empty uses 500.",
+            "ja": "150〜3000。投稿の高さが届くまで（スクリプトが動かないときも）この高さで表示する。空欄なら 500。"
+          }
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "label": {
+            "en": "Title (for screen readers)",
+            "ja": "タイトル（読み上げ用）"
+          },
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "threads-post",
+      "label": {
+        "en": "Threads post",
+        "ja": "Threads の投稿"
+      },
+      "description": {
+        "en": "A post on Threads",
+        "ja": "Threads の投稿"
+      },
+      "fields": [
+        {
+          "name": "url",
+          "type": "text",
+          "label": {
+            "en": "Post URL",
+            "ja": "投稿の URL"
+          },
+          "required": true,
+          "placeholder": "https://www.threads.com/@<user>/post/...",
+          "default": "",
+          "help": {
+            "en": "The post's link (threads.com/@<user>/post/<code> or threads.net/...) or its embed code from Threads.",
+            "ja": "投稿のリンク（threads.com/@<ユーザー>/post/<コード> か threads.net/...）か、Threads の埋め込みのコード。"
+          }
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "label": {
+            "en": "Height (px)",
+            "ja": "高さ（px）"
+          },
+          "default": 500,
+          "help": {
+            "en": "150 to 3000. Used until the post reports its own height (and when scripts do not run). Empty uses 500.",
+            "ja": "150〜3000。投稿の高さが届くまで（スクリプトが動かないときも）この高さで表示する。空欄なら 500。"
+          }
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "label": {
+            "en": "Title (for screen readers)",
+            "ja": "タイトル（読み上げ用）"
+          },
+          "default": ""
         }
       ]
     }
