@@ -19,8 +19,8 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aegis-ast"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "aegis-core",
  "lol_html",
@@ -31,8 +31,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-core"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -140,8 +140,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-plugin-macros"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -200,8 +200,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-plugin-sdk"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "aegis-plugin-macros",
  "serde",
@@ -236,8 +236,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-runtime"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "aegis-ast",
  "aegis-core",
@@ -257,8 +257,8 @@ dependencies = [
 
 [[package]]
 name = "aegis-theme"
-version = "0.13.0"
-source = "git+https://github.com/takumi-mr/AegisCMS?rev=218a615#218a6156faf07612dbadbdb788da756e6f0786e0"
+version = "0.14.0"
+source = "git+https://github.com/takumi-mr/AegisCMS?tag=v0.14.0#d24538fea9aefaebdfce9974bd0d8c03bc4f1ca3"
 dependencies = [
  "aegis-core",
  "minijinja",
@@ -751,7 +751,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1654,7 +1654,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1884,7 +1884,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2531,7 +2531,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
