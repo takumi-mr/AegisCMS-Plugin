@@ -215,7 +215,7 @@ mod tests {
 
     #[test]
     fn test_parse_reads_the_reply_even_inside_a_code_fence() {
-        let segments = vec![
+        let segments = [
             segment("title", "Hello", SegmentFormat::Plain),
             segment("f:summary", "Bye", SegmentFormat::Plain),
         ];
@@ -233,7 +233,7 @@ mod tests {
 
     #[test]
     fn test_parse_rejects_a_broken_reply() {
-        let segments = vec![segment("title", "Hello", SegmentFormat::Plain)];
+        let segments = [segment("title", "Hello", SegmentFormat::Plain)];
         let refs: Vec<&TranslationSegment> = segments.iter().collect();
         let reply = |text: &str| {
             json!({"content": [{"type": "text", "text": text}], "stop_reason": "end_turn"})
