@@ -927,10 +927,11 @@ async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
     out.sort_by(|a, b| a.id.cmp(&b.id));
     assert_eq!(out[0].text, "JA:<p>Hi</p>");
     assert_eq!(out[1].text, "JA:Hello");
-    let calls = host.requests.lock().unwrap();
-    assert_eq!(calls.len(), 2);
-    assert!(calls[0].url.starts_with("https://api-free.deepl.com/"));
-    drop(calls);
+    {
+        let calls = host.requests.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        assert!(calls[0].url.starts_with("https://api-free.deepl.com/"));
+    }
 
     // Claude
     let (plugin, host) = run(vec![
