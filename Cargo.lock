@@ -158,8 +158,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "aegis-plugin-order-notifier"
-version = "0.2.1"
+name = "aegis-plugin-notifier"
+version = "0.1.0"
 dependencies = [
  "aegis-plugin-sdk",
  "serde",

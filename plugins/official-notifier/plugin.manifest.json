@@ -1,0 +1,119 @@
+{
+  "name": "official-notifier",
+  "version": "0.1.0",
+  "entrypoint": "plugin.wasm",
+  "display_name": "Notifier (Slack / Discord / Teams / Webhook)",
+  "description": "Sends new orders and status changes, published content, and (as a notification channel: channels = [\"plugin:official-notifier\"]) any notification such as admin logins and lockouts, to Slack, Discord, Microsoft Teams or any JSON webhook. Set webhook_url (the service is detected from the address). Add other domains with extra_allowed_domains.",
+  "author": "AegisCMS Core Team",
+  "license": "MIT OR Apache-2.0",
+  "tags": ["notification", "slack", "discord", "teams", "webhook", "commerce"],
+  "min_aegis_version": "0.14.0",
+  "abi_version": 1,
+  "capabilities": {
+    "network": {
+      "allowed_domains": [
+        "hooks.slack.com",
+        "discord.com",
+        "discordapp.com",
+        "outlook.office.com",
+        "outlook.office365.com"
+      ]
+    },
+    "hooks": ["on-order-status-changed", "on-content-published", "send-notification"]
+  },
+  "settings": [
+    {
+      "key": "webhook_url",
+      "type": "string",
+      "label": { "en": "Webhook URL", "ja": "Webhook の URL" },
+      "description": {
+        "en": "Slack, Discord, Teams (Workflows) or any JSON webhook. env:NAME reads an environment variable.",
+        "ja": "Slack・Discord・Teams（Workflows）・任意の JSON Webhook。env:名前 で環境変数から読めます。"
+      },
+      "placeholder": "env:NOTIFIER_WEBHOOK_URL",
+      "max_length": 2000
+    },
+    {
+      "key": "more_webhook_urls",
+      "type": "text",
+      "label": { "en": "More Webhook URLs", "ja": "ほかの Webhook の URL" },
+      "description": {
+        "en": "One address per line. Every notification is sent to all of them.",
+        "ja": "1 行に 1 つ。通知はすべてに送ります。"
+      },
+      "max_length": 4000
+    },
+    {
+      "key": "format",
+      "type": "select",
+      "label": { "en": "Format", "ja": "形式" },
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": { "en": "Detect from the address", "ja": "アドレスから判定" } },
+        { "value": "slack", "label": "Slack" },
+        { "value": "discord", "label": "Discord" },
+        { "value": "teams", "label": "Microsoft Teams" },
+        { "value": "json", "label": { "en": "JSON (the notification as it is)", "ja": "JSON（通知をそのまま）" } }
+      ]
+    },
+    {
+      "key": "notify_on",
+      "type": "string",
+      "label": { "en": "Order statuses to send", "ja": "送る注文の状態" },
+      "description": {
+        "en": "Comma-separated. Default: pending_payment,paid,cancelled. none sends no order notice.",
+        "ja": "カンマ区切り。既定は pending_payment,paid,cancelled。none で注文の通知を送りません。"
+      },
+      "placeholder": "pending_payment,paid,cancelled"
+    },
+    {
+      "key": "notify_published",
+      "type": "boolean",
+      "label": { "en": "Send a notice when content is published", "ja": "コンテンツの公開を通知する" },
+      "default": "false"
+    },
+    {
+      "key": "published_types",
+      "type": "string",
+      "label": { "en": "Content types to announce", "ja": "公開を通知する種類" },
+      "description": {
+        "en": "Comma-separated content types. Empty means all.",
+        "ja": "カンマ区切りのコンテンツの種類。空ならすべて。"
+      },
+      "placeholder": "article,page"
+    },
+    {
+      "key": "channel_recipients",
+      "type": "select",
+      "label": { "en": "Notification channel: recipients", "ja": "通知のチャネル: 宛先" },
+      "default": "staff",
+      "options": [
+        { "value": "staff", "label": { "en": "Staff notices only", "ja": "運営者向けだけ" } },
+        { "value": "all", "label": { "en": "Including customer notices", "ja": "顧客向けも" } }
+      ]
+    },
+    {
+      "key": "channel_kinds",
+      "type": "string",
+      "label": { "en": "Notification channel: kinds", "ja": "通知のチャネル: 種類" },
+      "description": {
+        "en": "Comma-separated prefixes such as audit.,order.placed. Empty means all.",
+        "ja": "カンマ区切りの前方一致。例 audit.,order.placed。空ならすべて。"
+      }
+    },
+    {
+      "key": "extra_allowed_domains",
+      "type": "string",
+      "label": { "en": "Additional destinations", "ja": "送信先に足すドメイン" },
+      "description": {
+        "en": "Comma-separated domains (subdomains included) to send to, in addition to Slack, Discord and Teams. Teams Workflows addresses need their own domain here.",
+        "ja": "Slack・Discord・Teams に足す、送ってよいドメイン（サブドメインを含む。カンマ区切り）。Teams の Workflows のアドレスは、そのドメインをここに足します。"
+      }
+    }
+  ],
+  "resource_limits": {
+    "max_memory_mb": 16,
+    "max_fuel_units": 50000000,
+    "execution_timeout_ms": 30000
+  }
+}

@@ -1,9 +1,9 @@
 [package]
-name = "aegis-plugin-order-notifier"
-version = "0.2.1"
+name = "aegis-plugin-notifier"
+version = "0.1.0"
 edition = "2021"
 authors = ["AegisCMS Core Team"]
-description = "Official Wasm plugin that posts new and updated shop orders to Slack or a JSON webhook"
+description = "Official Wasm plugin that sends orders, notifications and published content to Slack, Discord, Teams or a JSON webhook"
 
 [lints]
 workspace = true
