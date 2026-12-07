@@ -843,6 +843,13 @@ impl aegis_runtime::HostServices for FakeTranslator {
                 .map(|t| serde_json::json!({ "text": format!("JA:{}", t.as_str().unwrap()) }))
                 .collect();
             serde_json::json!({ "translations": translations })
+        } else if request.url.contains("googleapis.com") {
+            let texts = body["q"].as_array().unwrap();
+            let translations: Vec<_> = texts
+                .iter()
+                .map(|t| serde_json::json!({ "translatedText": format!("JA:{}", t.as_str().unwrap()) }))
+                .collect();
+            serde_json::json!({ "data": { "translations": translations } })
         } else {
             let input: serde_json::Value =
                 serde_json::from_str(body["messages"][0]["content"].as_str().unwrap()).unwrap();
@@ -877,7 +884,7 @@ impl aegis_runtime::HostServices for FakeTranslator {
     }
 }
 
-/// 公式プラグイン `official-translate` のビルド済み `plugin.wasm` で、DeepL と Claude のどちらでも
+/// 公式プラグイン `official-translate` のビルド済み `plugin.wasm` で、DeepL・Google・Claude のどれでも
 /// 文字列が `id` のとおりに返ること、キーが無いと再試行しない失敗になること、言語の組の宣言が効くこと
 #[tokio::test]
 async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
@@ -932,6 +939,17 @@ async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
         assert_eq!(calls.len(), 2);
         assert!(calls[0].url.starts_with("https://api-free.deepl.com/"));
     }
+
+    // Google: one call for the plain text and one for the HTML
+    let (plugin, host) = run(vec![
+        ("provider", "google"),
+        ("google_api_key", "AIza-test"),
+    ]);
+    let mut out = plugin.translate(request()).await.unwrap().segments;
+    out.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(out[0].text, "JA:<p>Hi</p>");
+    assert_eq!(out[1].text, "JA:Hello");
+    assert_eq!(host.requests.lock().unwrap().len(), 2);
 
     // Claude
     let (plugin, host) = run(vec![
