@@ -39,6 +39,7 @@ AegisCMS の公式プラグインと公式テーマを置くリポジトリで�
 - `plugins/<名前>/`: 1 プラグイン = 1 ディレクトリ（`plugin.manifest.json`・ビルド済みの `plugin.wasm`・ソース）。ストアの ZIP にはソース（`Cargo.toml`・`src/`）を入れない。
 - `themes/<ID>/`: 1 テーマ = 1 ディレクトリ（`theme.json`・`templates/`・`assets/`・`locales/`）。文言は `locales/<言語>.json` に持つ（本体 v0.13.0 から）。
 - `crates/plugin-tests/`: ビルド済みの `plugin.wasm` を本体のホスト（`aegis-runtime`）で動かすテストと、テーマを本体のテーマエンジン（`aegis-theme`）で検査・描画するテスト。
+    - `tests/conformance.rs` は `plugins/*` のすべてにかける適合検査（マニフェストと実体の一致、宣言したフックの export、通信・保存の宣言と `plugin.wasm` の import、設定・ブロックの宣言の検査、サイズとリソースの上限、宣言していないフックの拒否）。プラグインを足すと、テストを書かなくても対象になる。
 - SDK（`aegis-plugin-sdk`）とテスト用のホストは、本体のタグを git で参照する（ルートの `Cargo.toml` の `[workspace.dependencies]`）。
 
 ## 開発
