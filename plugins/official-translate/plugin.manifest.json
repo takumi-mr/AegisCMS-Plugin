@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "entrypoint": "plugin.wasm",
   "display_name": "Automatic Translation (DeepL / Claude)",
-  "description": "Translates content with DeepL or the Claude API. Set [i18n.translation].provider = \"plugin:official-translate\", choose the service with provider and put its API key (env:NAME is supported) in [plugins.settings.official-translate].",
+  "description": "Translates content with DeepL, Google Cloud Translation or the Claude API. Set [i18n.translation].provider = \"plugin:official-translate\", choose the service with provider and put its API key (env:NAME is supported) in [plugins.settings.official-translate].",
   "author": "AegisCMS Core Team",
   "license": "MIT OR Apache-2.0",
-  "tags": ["i18n", "translation", "deepl", "claude"],
+  "tags": ["i18n", "translation", "deepl", "google", "claude"],
   "min_aegis_version": "0.14.0",
   "abi_version": 1,
   "capabilities": {
     "network": {
-      "allowed_domains": ["api.deepl.com", "api-free.deepl.com", "api.anthropic.com"]
+      "allowed_domains": ["api.deepl.com", "api-free.deepl.com", "translation.googleapis.com", "api.anthropic.com"]
     },
     "hooks": ["translate"]
   },
@@ -23,6 +23,7 @@
       "default": "deepl",
       "options": [
         { "value": "deepl", "label": "DeepL" },
+        { "value": "google", "label": "Google Cloud Translation" },
         { "value": "claude", "label": "Claude (Anthropic API)" }
       ]
     },
@@ -35,6 +36,16 @@
         "ja": ":fx で終わるキーは無料の API を使います。env:名前 で環境変数から読めます。"
       },
       "placeholder": "env:DEEPL_API_KEY"
+    },
+    {
+      "key": "google_api_key",
+      "type": "string",
+      "label": { "en": "Google API key", "ja": "Google の API キー" },
+      "description": {
+        "en": "A Cloud Translation (Basic / v2) key. env:NAME reads an environment variable.",
+        "ja": "Cloud Translation（Basic / v2）のキー。env:名前 で環境変数から読めます。"
+      },
+      "placeholder": "env:GOOGLE_API_KEY"
     },
     {
       "key": "formality",

@@ -23,7 +23,7 @@ AegisCMS の公式プラグインと公式テーマを置くリポジトリで�
 | `official-reading-time`    | 読了時間・文字数                                                                                        |
 | `official-share-buttons`   | SNS の共有ボタン（X・LINE・URL のコピー・Facebook・はてな・Bluesky・Threads など）                      |
 | `official-shop-rules`      | 送料・クーポン・税                                                                                      |
-| `official-translate`      | 自動翻訳（DeepL と Claude。本体の `[i18n.translation].provider` に指定する）                            |
+| `official-translate`      | 自動翻訳（DeepL・Google・Claude。本体の `[i18n.translation].provider` に指定する）                            |
 
 | テーマ              | 内容                                                                             |
 | ------------------- | -------------------------------------------------------------------------------- |

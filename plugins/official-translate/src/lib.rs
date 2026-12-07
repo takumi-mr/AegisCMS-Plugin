@@ -1,4 +1,4 @@
-//! 公式プラグイン: 自動翻訳（DeepL / Claude）。
+//! 公式プラグイン: 自動翻訳（DeepL / Google / Claude）。
 //!
 //! `translate` フックだけを実装する。サーバーの `[i18n.translation].provider =
 //! "plugin:official-translate"` に指定すると、ホストが渡した文字列を選んだサービスで訳して返す。
@@ -7,8 +7,9 @@
 //!
 //! | キー | 内容 |
 //! | --- | --- |
-//! | `provider` | `deepl`（既定）か `claude` |
+//! | `provider` | `deepl`（既定）・`google`・`claude` |
 //! | `deepl_api_key` | DeepL のキー。`:fx` で終わるキーは無料の API。`env:NAME` で環境変数から |
+//! | `google_api_key` | Google Cloud Translation（Basic / v2）のキー。`env:NAME` で環境変数から |
 //! | `formality` | DeepL の丁寧さ（`default`・`prefer_more`・`prefer_less`） |
 //! | `anthropic_api_key` | Anthropic のキー。`env:NAME` で環境変数から |
 //! | `model` | Claude のモデル（既定 `claude-haiku-5-5`） |
@@ -20,6 +21,7 @@ use aegis_plugin_sdk::prelude::*;
 
 mod claude;
 mod deepl;
+mod google;
 
 #[derive(Default)]
 pub struct TranslatePlugin;
@@ -69,10 +71,11 @@ impl Plugin for TranslatePlugin {
         }
         let segments = match setting("provider").as_deref() {
             None | Some("deepl") => deepl::translate(&request)?,
+            Some("google") => google::translate(&request)?,
             Some("claude") => claude::translate(&request)?,
             Some(other) => {
                 return Err(PluginError::Rejected(format!(
-                    "Unknown provider \"{}\" (deepl or claude)",
+                    "Unknown provider \"{}\" (deepl, google or claude)",
                     other
                 )))
             }
