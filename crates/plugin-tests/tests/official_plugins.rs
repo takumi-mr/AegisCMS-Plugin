@@ -881,7 +881,7 @@ impl aegis_runtime::HostServices for FakeTranslator {
 /// 文字列が `id` のとおりに返ること、キーが無いと再試行しない失敗になること、言語の組の宣言が効くこと
 #[tokio::test]
 async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
-    use aegis_core::{TranslateRequest, TranslationSegment};
+    use aegis_core::{Segment, TranslateRequest};
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins/official-translate");
     let manifest = PluginManifest::from_json_with_defaults(
         &std::fs::read_to_string(dir.join("plugin.manifest.json")).unwrap(),
@@ -893,12 +893,12 @@ async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
         source_locale: "en".to_string(),
         target_locale: "ja".to_string(),
         segments: vec![
-            TranslationSegment {
+            Segment {
                 id: "title".to_string(),
                 text: "Hello".to_string(),
                 format: Default::default(),
             },
-            TranslationSegment {
+            Segment {
                 id: "b:0:text".to_string(),
                 text: "<p>Hi</p>".to_string(),
                 format: aegis_core::SegmentFormat::Html,
