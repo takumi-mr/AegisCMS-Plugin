@@ -22,6 +22,7 @@ members = [
     "plugins/official-reading-time",
     "plugins/official-share-buttons",
     "plugins/official-shop-rules",
+    "plugins/official-translate",
     "crates/plugin-tests",
 ]
 
@@ -30,11 +31,11 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-aegis-plugin-sdk = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.13.0" }
-aegis-core = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.13.0" }
-aegis-ast = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.13.0" }
-aegis-runtime = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.13.0" }
-aegis-theme = { git = "https://github.com/takumi-mr/AegisCMS", tag = "v0.13.0" }
+aegis-plugin-sdk = { git = "https://github.com/takumi-mr/AegisCMS", rev = "218a615" }
+aegis-core = { git = "https://github.com/takumi-mr/AegisCMS", rev = "218a615" }
+aegis-ast = { git = "https://github.com/takumi-mr/AegisCMS", rev = "218a615" }
+aegis-runtime = { git = "https://github.com/takumi-mr/AegisCMS", rev = "218a615" }
+aegis-theme = { git = "https://github.com/takumi-mr/AegisCMS", rev = "218a615" }
 async-trait = "0.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

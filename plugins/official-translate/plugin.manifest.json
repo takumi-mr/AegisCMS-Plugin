@@ -1,0 +1,86 @@
+{
+  "name": "official-translate",
+  "version": "0.1.0",
+  "entrypoint": "plugin.wasm",
+  "display_name": "Automatic Translation (DeepL / Claude)",
+  "description": "Translates content with DeepL or the Claude API. Set [i18n.translation].provider = \"plugin:official-translate\", choose the service with provider and put its API key (env:NAME is supported) in [plugins.settings.official-translate].",
+  "author": "AegisCMS Core Team",
+  "license": "MIT OR Apache-2.0",
+  "tags": ["i18n", "translation", "deepl", "claude"],
+  "min_aegis_version": "0.14.0",
+  "abi_version": 1,
+  "capabilities": {
+    "network": {
+      "allowed_domains": ["api.deepl.com", "api-free.deepl.com", "api.anthropic.com"]
+    },
+    "hooks": ["translate"]
+  },
+  "settings": [
+    {
+      "key": "provider",
+      "type": "select",
+      "label": { "en": "Translation service", "ja": "翻訳サービス" },
+      "default": "deepl",
+      "options": [
+        { "value": "deepl", "label": "DeepL" },
+        { "value": "claude", "label": "Claude (Anthropic API)" }
+      ]
+    },
+    {
+      "key": "deepl_api_key",
+      "type": "string",
+      "label": { "en": "DeepL API key", "ja": "DeepL の API キー" },
+      "description": {
+        "en": "A key ending in :fx uses the free API. env:NAME reads an environment variable.",
+        "ja": ":fx で終わるキーは無料の API を使います。env:名前 で環境変数から読めます。"
+      },
+      "placeholder": "env:DEEPL_API_KEY"
+    },
+    {
+      "key": "formality",
+      "type": "select",
+      "label": { "en": "DeepL formality", "ja": "DeepL の丁寧さ" },
+      "default": "default",
+      "options": [
+        { "value": "default", "label": { "en": "Default", "ja": "既定" } },
+        { "value": "prefer_more", "label": { "en": "More formal", "ja": "丁寧にする" } },
+        { "value": "prefer_less", "label": { "en": "Less formal", "ja": "くだけた言い方にする" } }
+      ]
+    },
+    {
+      "key": "anthropic_api_key",
+      "type": "string",
+      "label": { "en": "Anthropic API key", "ja": "Anthropic の API キー" },
+      "description": {
+        "en": "env:NAME reads an environment variable.",
+        "ja": "env:名前 で環境変数から読めます。"
+      },
+      "placeholder": "env:ANTHROPIC_API_KEY"
+    },
+    {
+      "key": "model",
+      "type": "string",
+      "label": { "en": "Claude model", "ja": "Claude のモデル" },
+      "default": "claude-haiku-5-5",
+      "description": {
+        "en": "A fast model is recommended: one HTTP call is limited to 10 seconds.",
+        "ja": "1 回の HTTP は 10 秒までなので、速いモデルを勧めます。"
+      }
+    },
+    {
+      "key": "instructions",
+      "type": "text",
+      "label": { "en": "Extra instructions for Claude", "ja": "Claude への追加の指示" },
+      "description": {
+        "en": "Tone and terminology, e.g. \"Use polite Japanese. Keep the product name AegisCMS as is.\"",
+        "ja": "文体や用語。例: 「です・ます調。製品名 AegisCMS は訳さない」"
+      },
+      "max_length": 2000
+    }
+  ],
+  "resource_limits": {
+    "max_memory_mb": 16,
+    "max_fuel_units": 100000000,
+    "execution_timeout_ms": 60000
+  }
+}
