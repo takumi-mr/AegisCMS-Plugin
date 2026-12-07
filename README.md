@@ -16,7 +16,7 @@ AegisCMS の公式プラグインと公式テーマを置くリポジトリで�
 | `official-lightbox`        | 記事の画像をクリックで全画面表示（前後の移動・キーボード操作・キャプション）                            |
 | `official-link-embed`      | URL だけの段落を OGP / oEmbed のリンクカードにする（保存のときに一度だけ取得）                          |
 | `official-mermaid`         | Mermaid の図（図のあるページだけで読み込む）                                                            |
-| `official-order-notifier`  | 注文と通知を Slack・Webhook に送る（通知のチャネルにもなる）                                            |
+| `official-notifier`        | 注文・通知・コンテンツの公開を Slack・Discord・Teams・Webhook に送る（通知のチャネルにもなる）         |
 | `official-page-toc`        | 目次と読み進めの進捗バー                                                                                |
 | `official-plantuml`        | PlantUML の図（PlantUML のサーバーの画像にする。スクリプトを足さない）                                  |
 | `official-post-navigation` | 前後の記事へのリンクの見た目（どの記事かは本体の設定 `[adjacent_articles]`）                            |

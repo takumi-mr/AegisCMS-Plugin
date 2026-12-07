@@ -15,7 +15,7 @@ members = [
     "plugins/official-lightbox",
     "plugins/official-link-embed",
     "plugins/official-mermaid",
-    "plugins/official-order-notifier",
+    "plugins/official-notifier",
     "plugins/official-page-toc",
     "plugins/official-plantuml",
     "plugins/official-post-navigation",
