@@ -2,7 +2,7 @@
   "name": "official-translate",
   "version": "0.1.0",
   "entrypoint": "plugin.wasm",
-  "display_name": "Automatic Translation (DeepL / Claude)",
+  "display_name": "Automatic Translation (DeepL / Google / Claude)",
   "description": "Translates content with DeepL, Google Cloud Translation or the Claude API. Set [i18n.translation].provider = \"plugin:official-translate\", choose the service with provider and put its API key (env:NAME is supported) in [plugins.settings.official-translate].",
   "author": "AegisCMS Core Team",
   "license": "MIT OR Apache-2.0",
