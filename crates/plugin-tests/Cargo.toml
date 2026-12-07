@@ -16,3 +16,5 @@ aegis-theme.workspace = true
 async-trait.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
+# 版は Cargo.lock にあるものに合わせる（plugin.wasm の import と export を読むだけ）
+wasmparser = "0.261"
