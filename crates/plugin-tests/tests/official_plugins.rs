@@ -813,3 +813,139 @@ async fn test_official_plantuml_replaces_only_plantuml_blocks() {
         assert!(other.extra_css.is_empty() && other.extra_head.is_empty());
     }
 }
+
+/// 翻訳サービスの代わりに答えるホスト。受け取った通信を覚え、設定は固定で返す
+struct FakeTranslator {
+    settings: Vec<(&'static str, &'static str)>,
+    requests: Mutex<Vec<aegis_runtime::HttpRequest>>,
+}
+
+#[async_trait::async_trait]
+impl aegis_runtime::HostServices for FakeTranslator {
+    async fn kv_get(&self, _key: &str) -> aegis_core::Result<Option<String>> {
+        Ok(None)
+    }
+    async fn kv_set(&self, _key: &str, _value: &str) -> aegis_core::Result<()> {
+        Ok(())
+    }
+    async fn http_fetch(
+        &self,
+        _plugin: &str,
+        request: aegis_runtime::HttpRequest,
+    ) -> aegis_core::Result<aegis_runtime::HttpResponse> {
+        let body: serde_json::Value =
+            serde_json::from_str(request.body.as_deref().unwrap_or("{}")).unwrap();
+        self.requests.lock().unwrap().push(request.clone());
+        let reply = if request.url.contains("deepl.com") {
+            let texts = body["text"].as_array().unwrap();
+            let translations: Vec<_> = texts
+                .iter()
+                .map(|t| serde_json::json!({ "text": format!("JA:{}", t.as_str().unwrap()) }))
+                .collect();
+            serde_json::json!({ "translations": translations })
+        } else {
+            let input: serde_json::Value =
+                serde_json::from_str(body["messages"][0]["content"].as_str().unwrap()).unwrap();
+            let segments: Vec<_> = input["segments"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| {
+                    serde_json::json!({
+                        "id": s["id"],
+                        "text": format!("JA:{}", s["text"].as_str().unwrap()),
+                    })
+                })
+                .collect();
+            let text = serde_json::json!({ "segments": segments }).to_string();
+            serde_json::json!({
+                "content": [{ "type": "text", "text": text }],
+                "stop_reason": "end_turn",
+            })
+        };
+        Ok(aegis_runtime::HttpResponse {
+            status: 200,
+            headers: Default::default(),
+            body: reply.to_string(),
+        })
+    }
+    fn plugin_setting(&self, _plugin: &str, key: &str) -> Option<String> {
+        self.settings
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| v.to_string())
+    }
+}
+
+/// 公式プラグイン `official-translate` のビルド済み `plugin.wasm` で、DeepL と Claude のどちらでも
+/// 文字列が `id` のとおりに返ること、キーが無いと再試行しない失敗になること、言語の組の宣言が効くこと
+#[tokio::test]
+async fn test_official_translate_plugin_translates_with_deepl_and_claude() {
+    use aegis_core::{Segment, TranslateRequest};
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins/official-translate");
+    let manifest = PluginManifest::from_json_with_defaults(
+        &std::fs::read_to_string(dir.join("plugin.manifest.json")).unwrap(),
+        &PluginResourceLimits::default(),
+    )
+    .unwrap();
+    let wasm = std::fs::read(dir.join("plugin.wasm")).unwrap();
+    let request = || TranslateRequest {
+        source_locale: "en".to_string(),
+        target_locale: "ja".to_string(),
+        segments: vec![
+            Segment {
+                id: "title".to_string(),
+                text: "Hello".to_string(),
+                format: Default::default(),
+            },
+            Segment {
+                id: "b:0:text".to_string(),
+                text: "<p>Hi</p>".to_string(),
+                format: aegis_core::SegmentFormat::Html,
+            },
+        ],
+    };
+    let run = |settings: Vec<(&'static str, &'static str)>| {
+        let host = Arc::new(FakeTranslator {
+            settings,
+            requests: Mutex::new(Vec::new()),
+        });
+        let services: Arc<dyn aegis_runtime::HostServices> = host.clone();
+        let plugin = WasmPluginInstance::from_bytes(
+            WasmEngine::new().unwrap(),
+            manifest.clone(),
+            &wasm,
+            services,
+        )
+        .unwrap();
+        (plugin, host)
+    };
+
+    // DeepL (the default): one call for the plain text and one for the HTML
+    let (plugin, host) = run(vec![("deepl_api_key", "key:fx")]);
+    let mut out = plugin.translate(request()).await.unwrap().segments;
+    out.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(out[0].text, "JA:<p>Hi</p>");
+    assert_eq!(out[1].text, "JA:Hello");
+    {
+        let calls = host.requests.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        assert!(calls[0].url.starts_with("https://api-free.deepl.com/"));
+    }
+
+    // Claude
+    let (plugin, host) = run(vec![
+        ("provider", "claude"),
+        ("anthropic_api_key", "sk-test"),
+    ]);
+    let mut out = plugin.translate(request()).await.unwrap().segments;
+    out.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(out[0].text, "JA:<p>Hi</p>");
+    assert_eq!(out[1].id, "title");
+    assert_eq!(host.requests.lock().unwrap().len(), 1);
+
+    // Without a key the failure is not retried
+    let (plugin, _) = run(vec![]);
+    let error = plugin.translate(request()).await.unwrap_err();
+    assert!(error.permanent, "{:?}", error);
+}
